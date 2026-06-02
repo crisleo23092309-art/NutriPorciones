@@ -593,7 +593,8 @@ function calcularBatchCompleto(){
     if(porc>0){
       const primerAlim=alimentosDB[g][0];
       const preps=obtenerPreparaciones(primerAlim.nombre);
-      html+=`<div class="card" style="margin:6px 0;padding:10px;"><strong>${g}</strong>: ${porc} porc. (${primerAlim.medida} x ${porc}) ${primerAlim.congelable?'✅':'❌ ${primerAlim.nota||''}'}`;
+      const iconoNota = primerAlim.congelable ? '✅' : '❌ ' + (primerAlim.nota || '');
+      html+=`<div class="card" style="margin:6px 0;padding:10px;"><strong>${g}</strong>: ${porc} porc. (${primerAlim.medida} x ${porc}) ${iconoNota}`;
       html+=`<div style="margin-top:4px;"><small>Preparaciones sugeridas:</small><br>`;
       preps.slice(0,Math.min(4,preps.length)).forEach((p,i)=>html+=`<span class="prep-chip ${i===0?'selected':''}" style="cursor:default;">${p}</span>`);
       html+=`</div><select class="alimSelect" data-grupo="${g}" style="margin-top:4px;font-size:0.8rem;">${alimentosDB[g].map(a=>`<option value="${a.nombre}">${a.nombre}</option>`).join('')}</select></div>`;
