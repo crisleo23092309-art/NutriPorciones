@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, shrink-to-fit=yes">
+  <title>NutriPorciones · Batch Cooking Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Inter',sans-serif;background:#f5f7fb;color:#1e293b;transition:background 0.2s,color 0.2s;min-height:100vh;padding-bottom:20px;}
+    body.dark{background:#0f172a;color:#e2e8f0;}
+    .container{max-width:700px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px;}
+    .header{display:flex;align-items:center;justify-content:space-between;background:white;padding:12px 18px;border-radius:28px;box-shadow:0 4px 12px rgba(0,0,0,0.03);transition:background 0.2s;}
+    body.dark .header{background:#1e293b;}
+    h1{font-size:1.4rem;font-weight:700;background:linear-gradient(135deg,#0ea5e9,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+    button{background:#f1f5f9;border:none;padding:10px 14px;border-radius:20px;font-weight:600;font-size:0.85rem;cursor:pointer;display:flex;align-items:center;gap:6px;transition:all 0.2s;color:#1e293b;min-height:44px;min-width:44px;justify-content:center;}
+    body.dark button{background:#334155;color:#f1f5f9;}
+    button:active{transform:scale(0.96);}
+    .btn-primary{background:#0ea5e9;color:white;}
+    .btn-sm{padding:6px 10px;font-size:0.75rem;min-height:34px;border-radius:14px;}
+    .tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0;scrollbar-width:none;}
+    .tabs::-webkit-scrollbar{display:none;}
+    .tab{padding:10px 16px;background:white;border-radius:24px;font-weight:600;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,0.02);font-size:0.85rem;cursor:pointer;}
+    body.dark .tab{background:#1e293b;}
+    .tab.active{background:#0ea5e9;color:white;}
+    .card{background:white;padding:16px;border-radius:24px;box-shadow:0 6px 18px rgba(0,0,0,0.04);transition:background 0.2s;}
+    body.dark .card{background:#1e293b;}
+    .food-item{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #e2e8f0;gap:8px;}
+    .portion-control{display:flex;align-items:center;gap:8px;}
+    .progress-bar{height:6px;background:#e2e8f0;border-radius:10px;margin:6px 0;}
+    .progress-fill{height:100%;background:#0ea5e9;border-radius:10px;transition:width 0.2s;}
+    .modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:1000;}
+    .modal-content{background:white;padding:20px;border-radius:28px;width:92%;max-width:550px;max-height:88vh;overflow-y:auto;}
+    body.dark .modal-content{background:#1e293b;}
+    input,select{width:100%;padding:11px 14px;border-radius:14px;border:1px solid #cbd5e1;margin:5px 0;background:white;font-size:0.9rem;}
+    body.dark input,body.dark select{background:#0f172a;border-color:#475569;color:#f1f5f9;}
+    .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1e293b;color:white;padding:12px 24px;border-radius:30px;font-weight:500;z-index:2000;font-size:0.9rem;}
+    body.dark .toast{background:#f1f5f9;color:#0f172a;}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+    .badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:0.7rem;font-weight:600;background:#e0f2fe;color:#0369a1;}
+    body.dark .badge{background:#0c4a6e;color:#bae6fd;}
+    .search-bar{position:relative;margin:8px 0;}
+    .search-results{position:absolute;top:100%;left:0;right:0;background:white;border-radius:16px;box-shadow:0 10px 25px rgba(0,0,0,0.15);max-height:200px;overflow-y:auto;z-index:50;}
+    body.dark .search-results{background:#1e293b;}
+    .search-item{padding:10px 14px;cursor:pointer;border-bottom:1px solid #e2e8f0;font-size:0.85rem;}
+    .search-item:hover{background:#f1f5f9;}
+    body.dark .search-item:hover{background:#334155;}
+    .prep-chip{display:inline-block;padding:6px 12px;margin:4px;border-radius:16px;background:#f0fdf4;border:1px solid #bbf7d0;font-size:0.8rem;cursor:pointer;}
+    body.dark .prep-chip{background:#052e16;border-color:#166534;}
+    .prep-chip.selected{background:#0ea5e9;color:white;border-color:#0ea5e9;}
+    hr{margin:12px 0;border-color:#e2e8f0;}
+  </style>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#0ea5e9">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+</head>
+<body>
+<div id="app" class="container">
+  <div class="header">
+    <h1>🥗 NutriPorciones Pro</h1>
+    <div style="display:flex;gap:6px;">
+      <button id="themeToggle">🌙</button>
+      <button id="configBtn" title="Editar configuración">⚙️</button>
+    </div>
+  </div>
+  <div id="mainContent"></div>
+  <div id="dailySummary" class="card" style="position:sticky;bottom:0;z-index:10;"></div>
+</div>
+<div id="modalContainer"></div>
+<div id="toastContainer"></div>
+
+<script>
+(()=>{
+// ═══════════════════════════════════════
+// BASE DE DATOS MASIVA SMAE (EXPANDIDA)
+// ═══════════════════════════════════════
+const alimentosDB={
+"Verduras":[
+{nombre:"🥬 Lechuga romana",medida:"1 taza",kcal:8,hc:1.5,prot:0.6,lip:0.1,congelable:false,nota:"Textura aguada al descongelar"},
+{nombre:"🥬 Espinaca cruda",medida:"1 taza",kcal:7,hc:1.1,prot:0.9,lip:0.1,congelable:false,nota:"Se marchita al descongelar"},
+{nombre:"🥦 Brócoli cocido",medida:"1/2 taza",kcal:27,hc:5.6,prot:1.9,lip:0.3,congelable:true,nota:""},
+{nombre:"🥕 Zanahoria cruda",medida:"1/2 taza",kcal:25,hc:5.8,prot:0.6,lip:0.1,congelable:false,nota:"Pierde textura crujiente"},
+{nombre:"🍅 Jitomate bola",medida:"1 pieza",kcal:25,hc:5,prot:1,lip:0.2,congelable:false,nota:"Se deshace al descongelar"},
+{nombre:"🥒 Pepino con cáscara",medida:"1 taza",kcal:16,hc:3.8,prot:0.7,lip:0.1,congelable:false,nota:"Textura aguada y blanda"},
+{nombre:"🥒 Calabacita cocida",medida:"1/2 taza",kcal:14,hc:2.7,prot:1.1,lip:0.2,congelable:false,nota:"Textura esponjosa al descongelar"},
+{nombre:"🌵 Nopal cocido",medida:"1/2 taza",kcal:14,hc:2.8,prot:1.2,lip:0.1,congelable:false,nota:"Suelta baba y cambia textura"},
+{nombre:"🧅 Cebolla blanca",medida:"1/4 taza",kcal:16,hc:3.7,prot:0.4,lip:0.1,congelable:false,nota:"Pierde textura crujiente"},
+{nombre:"🥬 Col blanca cocida",medida:"1/2 taza",kcal:17,hc:3.8,prot:0.9,lip:0.1,congelable:true,nota:""},
+{nombre:"🫑 Pimiento morrón",medida:"1/2 taza",kcal:19,hc:4,prot:0.7,lip:0.2,congelable:false,nota:"Textura blanda y piel desprendida"},
+{nombre:"🌿 Ejotes cocidos",medida:"1/2 taza",kcal:22,hc:5,prot:1.2,lip:0.2,congelable:true,nota:""},
+{nombre:"🥬 Acelga cocida",medida:"1/2 taza",kcal:18,hc:3.7,prot:1.7,lip:0.1,congelable:true,nota:""},
+{nombre:"🌿 Espárragos cocidos",medida:"1/2 taza",kcal:20,hc:3.9,prot:2.2,lip:0.2,congelable:true,nota:""},
+{nombre:"🍄 Champiñones cocidos",medida:"1/2 taza",kcal:22,hc:4,prot:1.7,lip:0.3,congelable:false,nota:"Sueltan mucha agua, textura gomosa"},
+{nombre:"🍆 Berenjena cocida",medida:"1/2 taza",kcal:18,hc:4,prot:0.5,lip:0.1,congelable:false,nota:"Textura pastosa y amarga"},
+{nombre:"🍠 Betabel cocido",medida:"1/3 taza",kcal:22,hc:5,prot:0.8,lip:0.1,congelable:true,nota:""},
+{nombre:"🥬 Coliflor cocida",medida:"1/2 taza",kcal:14,hc:2.8,prot:1.1,lip:0.2,congelable:true,nota:""},
+{nombre:"🌿 Quelites cocidos",medida:"1/2 taza",kcal:20,hc:3.5,prot:2,lip:0.3,congelable:false,nota:"Pierden nutrientes y textura"},
+{nombre:"🥬 Verdolagas cocidas",medida:"1/2 taza",kcal:15,hc:2.9,prot:1.3,lip:0.1,congelable:false,nota:"Textura babosa al descongelar"},
+{nombre:"🌱 Germinado alfalfa",medida:"1 taza",kcal:8,hc:1,prot:1,lip:0.2,congelable:false,nota:"Se desintegra completamente"},
+{nombre:"🧄 Ajo crudo",medida:"1 diente",kcal:4,hc:1,prot:0.2,lip:0,congelable:false,nota:"Pierde sabor y propiedades"},
+{nombre:"🌶️ Chile jalapeño",medida:"2 piezas",kcal:8,hc:1.5,prot:0.3,lip:0.1,congelable:true,nota:""},
+{nombre:"🥬 Apio crudo",medida:"1 tallo",kcal:6,hc:1.2,prot:0.3,lip:0.1,congelable:false,nota:"Pierde totalmente lo crujiente"},
+{nombre:"🌿 Perejil fresco",medida:"2 cdas",kcal:3,hc:0.5,prot:0.3,lip:0.1,congelable:false,nota:"Se oscurece y pierde aroma"},
+{nombre:"🥬 Cilantro fresco",medida:"2 cdas",kcal:2,hc:0.3,prot:0.2,lip:0,congelable:false,nota:"Se vuelve negro y pierde sabor"},
+{nombre:"🥬 Kale crudo",medida:"1 taza",kcal:33,hc:6.7,prot:2.9,lip:0.6,congelable:true,nota:""},
+{nombre:"🥬 Col rizada cocida",medida:"1/2 taza",kcal:28,hc:5.4,prot:2.5,lip:0.5,congelable:true,nota:""},
+{nombre:"🍠 Camote cocido",medida:"1/3 taza",kcal:60,hc:14,prot:1,lip:0.1,congelable:true,nota:""},
+{nombre:"🥕 Chirivía cocida",medida:"1/2 taza",kcal:55,hc:13,prot:1.2,lip:0.3,congelable:true,nota:""},
+{nombre:"🌿 Albahaca fresca",medida:"3 cdas",kcal:4,hc:0.5,prot:0.5,lip:0.1,congelable:false,nota:"Se oscurece, mejor en aceite"},
+{nombre:"🥬 Endivias",medida:"1 taza",kcal:8,hc:1.5,prot:0.6,lip:0.1,congelable:false,nota:"Textura mustia"}
+],
+"Frutas":[
+{nombre:"🍎 Manzana roja",medida:"1 pieza",kcal:65,hc:17,prot:0.3,lip:0.2,congelable:false,nota:"Se oxida, textura harinosa"},
+{nombre:"🍌 Plátano",medida:"1/2 pieza",kcal:60,hc:15,prot:0.7,lip:0.2,congelable:true,nota:""},
+{nombre:"🍊 Naranja",medida:"1 pieza",kcal:60,hc:15,prot:1,lip:0.1,congelable:false,nota:"Textura blanda y jugo separado"},
+{nombre:"🍓 Fresas",medida:"1 taza",kcal:49,hc:12,prot:1,lip:0.5,congelable:true,nota:""},
+{nombre:"🍍 Piña",medida:"1 rebanada",kcal:42,hc:11,prot:0.5,lip:0.1,congelable:true,nota:""},
+{nombre:"🥭 Mango",medida:"1/2 pieza",kcal:70,hc:17,prot:0.6,lip:0.3,congelable:true,nota:""},
+{nombre:"🍇 Uvas verdes",medida:"1 taza",kcal:62,hc:16,prot:0.6,lip:0.3,congelable:true,nota:""},
+{nombre:"🫐 Zarzamoras",medida:"1 taza",kcal:62,hc:14,prot:2,lip:0.7,congelable:true,nota:""},
+{nombre:"🍑 Durazno",medida:"1 pieza",kcal:58,hc:14,prot:1,lip:0.2,congelable:false,nota:"Textura blanda y oxidación"},
+{nombre:"🍈 Melón chino",medida:"1 taza",kcal:46,hc:11,prot:0.8,lip:0.1,congelable:false,nota:"Suelta mucha agua"},
+{nombre:"🍉 Sandía",medida:"1 taza",kcal:46,hc:11.5,prot:0.9,lip:0.2,congelable:false,nota:"Textura totalmente aguada"},
+{nombre:"🥝 Kiwi",medida:"1 pieza",kcal:42,hc:10,prot:0.8,lip:0.4,congelable:false,nota:"Se vuelve muy blando y ácido"},
+{nombre:"🍈 Papaya",medida:"1 taza",kcal:55,hc:14,prot:0.6,lip:0.2,congelable:false,nota:"Pierde firmeza y sabor"},
+{nombre:"🍐 Pera",medida:"1 pieza",kcal:70,hc:18,prot:0.5,lip:0.2,congelable:false,nota:"Textura granulosa al descongelar"},
+{nombre:"🍒 Cerezas",medida:"1 taza",kcal:74,hc:18,prot:1,lip:0.2,congelable:true,nota:""},
+{nombre:"🍑 Chabacano",medida:"3 piezas",kcal:48,hc:11,prot:1.2,lip:0.3,congelable:false,nota:"Pierde color y textura"},
+{nombre:"🫐 Arándanos",medida:"3/4 taza",kcal:60,hc:14,prot:0.5,lip:0.3,congelable:true,nota:""},
+{nombre:"🍈 Tuna",medida:"2 piezas",kcal:50,hc:12,prot:0.8,lip:0.5,congelable:false,nota:"Textura babosa"},
+{nombre:"🥥 Coco fresco",medida:"1/4 taza",kcal:70,hc:3,prot:0.7,lip:6.7,congelable:true,nota:""},
+{nombre:"🍊 Toronja",medida:"1 pieza",kcal:52,hc:13,prot:0.9,lip:0.1,congelable:false,nota:"Amargor intensificado"},
+{nombre:"🍋 Limón",medida:"2 piezas",kcal:12,hc:4,prot:0.3,lip:0.1,congelable:false,nota:"Cáscara se daña"},
+{nombre:"🍈 Granada",medida:"1/2 pieza",kcal:60,hc:14,prot:1,lip:0.3,congelable:false,nota:"Semillas revientan"},
+{nombre:"🥝 Maracuyá",medida:"2 piezas",kcal:36,hc:8,prot:1.8,lip:0.5,congelable:false,nota:"Cáscara se arruga"},
+{nombre:"🍈 Guayaba",medida:"1 pieza",kcal:37,hc:8,prot:1.4,lip:0.6,congelable:true,nota:""},
+{nombre:"🍊 Mandarina",medida:"2 piezas",kcal:70,hc:16,prot:1,lip:0.3,congelable:false,nota:"Gajos se rompen"},
+{nombre:"🍐 Níspero",medida:"4 piezas",kcal:48,hc:12,prot:0.5,lip:0.2,congelable:false,nota:"Textura blanda"},
+{nombre:"🍇 Ciruela",medida:"2 piezas",kcal:60,hc:14,prot:0.6,lip:0.3,congelable:false,nota:"Piel se arruga"}
+],
+"Leguminosas":[
+{nombre:"🫘 Frijoles negros cocidos",medida:"1/2 taza",kcal:114,hc:20,prot:7.6,lip:0.5,congelable:true,nota:""},
+{nombre:"🫘 Frijoles bayos cocidos",medida:"1/2 taza",kcal:118,hc:21,prot:7.8,lip:0.5,congelable:true,nota:""},
+{nombre:"🫛 Lentejas cocidas",medida:"1/2 taza",kcal:115,hc:20,prot:9,lip:0.4,congelable:true,nota:""},
+{nombre:"🫘 Garbanzos cocidos",medida:"1/2 taza",kcal:134,hc:22,prot:7.3,lip:2.1,congelable:true,nota:""},
+{nombre:"🫘 Alubias cocidas",medida:"1/2 taza",kcal:120,hc:22,prot:7.5,lip:0.4,congelable:true,nota:""},
+{nombre:"🫛 Chícharos secos cocidos",medida:"1/2 taza",kcal:116,hc:21,prot:7.9,lip:0.4,congelable:true,nota:""},
+{nombre:"🫘 Soya texturizada",medida:"1/3 taza",kcal:80,hc:7,prot:12,lip:0.5,congelable:true,nota:""},
+{nombre:"🫘 Habas cocidas",medida:"1/2 taza",kcal:110,hc:19,prot:8,lip:0.5,congelable:true,nota:""},
+{nombre:"🫘 Edamame",medida:"1/2 taza",kcal:95,hc:7,prot:9.5,lip:3.5,congelable:true,nota:""},
+{nombre:"🫛 Alverjón cocido",medida:"1/2 taza",kcal:105,hc:19,prot:7,lip:0.4,congelable:true,nota:""},
+{nombre:"🫘 Frijoles pintos",medida:"1/2 taza",kcal:115,hc:20,prot:7.5,lip:0.5,congelable:true,nota:""},
+{nombre:"🫘 Habichuelas",medida:"1/2 taza",kcal:112,hc:21,prot:7,lip:0.4,congelable:true,nota:""}
+],
+"Cereales sin grasa":[
+{nombre:"🍚 Arroz blanco cocido",medida:"1/2 taza",kcal:100,hc:22,prot:2,lip:0.2,congelable:true,nota:""},
+{nombre:"🍚 Arroz integral cocido",medida:"1/2 taza",kcal:108,hc:22,prot:2.5,lip:0.8,congelable:true,nota:""},
+{nombre:"🍞 Pan blanco",medida:"1 rebanada",kcal:75,hc:14,prot:2,lip:0.8,congelable:true,nota:""},
+{nombre:"🍞 Pan integral",medida:"1 rebanada",kcal:80,hc:14,prot:3,lip:1,congelable:true,nota:""},
+{nombre:"🌾 Avena en hojuelas",medida:"1/2 taza",kcal:104,hc:18,prot:4,lip:2,congelable:true,nota:""},
+{nombre:"🌽 Tortilla de maíz",medida:"1 pieza",kcal:52,hc:11,prot:1.2,lip:0.5,congelable:true,nota:""},
+{nombre:"🍝 Pasta cocida",medida:"1/2 taza",kcal:99,hc:20,prot:3.5,lip:0.5,congelable:true,nota:""},
+{nombre:"🍞 Tostada de maíz",medida:"1 pieza",kcal:55,hc:11,prot:1,lip:0.5,congelable:false,nota:"Se humedece, pierde textura"},
+{nombre:"🌾 Galleta salada",medida:"4 piezas",kcal:70,hc:12,prot:1.5,lip:1.5,congelable:false,nota:"Se humedecen"},
+{nombre:"🍙 Mochi",medida:"1 pieza",kcal:96,hc:21,prot:1.5,lip:0.2,congelable:true,nota:""},
+{nombre:"🥟 Pasta de arroz",medida:"1/2 taza",kcal:102,hc:23,prot:1,lip:0.2,congelable:true,nota:""},
+{nombre:"🌽 Elote cocido",medida:"1/2 pieza",kcal:70,hc:15,prot:2.5,lip:0.8,congelable:true,nota:""},
+{nombre:"🍞 Pita",medida:"1/2 pieza",kcal:80,hc:15,prot:2.5,lip:0.5,congelable:true,nota:""},
+{nombre:"🌾 Cuscús",medida:"1/2 taza",kcal:100,hc:21,prot:3.5,lip:0.3,congelable:true,nota:""},
+{nombre:"🍠 Papa cocida",medida:"1/2 pieza",kcal:80,hc:18,prot:2,lip:0.1,congelable:false,nota:"Textura granulosa al descongelar"}
+],
+"Cereales con grasa":[
+{nombre:"🥐 Croissant",medida:"1 pieza",kcal:180,hc:22,prot:4,lip:9,congelable:true,nota:""},
+{nombre:"🍩 Pan dulce (concha)",medida:"1 pieza",kcal:200,hc:28,prot:4.5,lip:8,congelable:true,nota:""},
+{nombre:"🌮 Tortilla de harina",medida:"1 pieza",kcal:150,hc:20,prot:3,lip:6,congelable:true,nota:""},
+{nombre:"🥞 Hot cake",medida:"1 pieza",kcal:175,hc:24,prot:4,lip:7,congelable:true,nota:""},
+{nombre:"🍞 Pan de caja tostado",medida:"1 rebanada",kcal:70,hc:12,prot:2,lip:1.5,congelable:true,nota:""},
+{nombre:"🧇 Waffle",medida:"1 pieza",kcal:190,hc:25,prot:5,lip:8,congelable:true,nota:""},
+{nombre:"🥮 Panqué",medida:"1 rebanada",kcal:210,hc:30,prot:3,lip:9,congelable:true,nota:""},
+{nombre:"🍪 Galleta de avena",medida:"2 piezas",kcal:130,hc:18,prot:2,lip:5.5,congelable:true,nota:""},
+{nombre:"🥖 Bolillo",medida:"1/3 pieza",kcal:90,hc:16,prot:3,lip:1.5,congelable:true,nota:""},
+{nombre:"🌯 Burrito de harina",medida:"1 pieza",kcal:170,hc:26,prot:4,lip:6,congelable:true,nota:""},
+{nombre:"🥮 Mantecada",medida:"1 pieza",kcal:185,hc:24,prot:3,lip:9,congelable:true,nota:""},
+{nombre:"🍕 Masa pizza",medida:"1/4 pieza",kcal:160,hc:24,prot:5,lip:5,congelable:true,nota:""}
+],
+"Proteínas muy baja grasa":[
+{nombre:"🍗 Pechuga de pollo sin piel",medida:"30g",kcal:33,hc:0,prot:7,lip:0.5,congelable:true,nota:""},
+{nombre:"🐟 Tilapia",medida:"40g",kcal:38,hc:0,prot:8.5,lip:0.5,congelable:true,nota:""},
+{nombre:"🦐 Camarón cocido",medida:"5 piezas",kcal:40,hc:0,prot:9.5,lip:0.4,congelable:true,nota:""},
+{nombre:"🐟 Atún en agua",medida:"1/3 lata",kcal:42,hc:0,prot:9,lip:0.5,congelable:false,nota:"Ya enlatado, consumir directo"},
+{nombre:"🦀 Surimi",medida:"3 barras",kcal:35,hc:4,prot:5,lip:0.2,congelable:false,nota:"Textura gomosa al descongelar"},
+{nombre:"🐙 Pulpo cocido",medida:"40g",kcal:42,hc:1,prot:8.5,lip:0.5,congelable:true,nota:""},
+{nombre:"🐚 Almejas",medida:"5 piezas",kcal:36,hc:1.5,prot:6.5,lip:0.4,congelable:true,nota:""},
+{nombre:"🐟 Mero",medida:"40g",kcal:37,hc:0,prot:8,lip:0.4,congelable:true,nota:""},
+{nombre:"🍗 Pavo pechuga",medida:"30g",kcal:32,hc:0,prot:7.2,lip:0.3,congelable:true,nota:""},
+{nombre:"🐟 Lenguado",medida:"40g",kcal:36,hc:0,prot:8,lip:0.4,congelable:true,nota:""},
+{nombre:"🐟 Bacalao",medida:"40g",kcal:35,hc:0,prot:8.2,lip:0.3,congelable:true,nota:""},
+{nombre:"🦑 Calamar",medida:"40g",kcal:39,hc:1.2,prot:7.8,lip:0.5,congelable:true,nota:""}
+],
+"Proteína baja grasa":[
+{nombre:"🥩 Bistec de res magro",medida:"40g",kcal:62,hc:0,prot:8,lip:3,congelable:true,nota:""},
+{nombre:"🍣 Salmón rosado",medida:"40g",kcal:68,hc:0,prot:8,lip:3.8,congelable:true,nota:""},
+{nombre:"🍳 Huevo entero",medida:"1 pieza",kcal:68,hc:0.3,prot:5.5,lip:4.8,congelable:false,nota:"Clara gomosa, yema se desmorona"},
+{nombre:"🐟 Sardina en agua",medida:"2 piezas",kcal:65,hc:0,prot:9,lip:3,congelable:false,nota:"Ya enlatada, no congelar"},
+{nombre:"🐟 Trucha",medida:"40g",kcal:64,hc:0,prot:7.8,lip:3.5,congelable:true,nota:""},
+{nombre:"🍗 Pierna de pollo sin piel",medida:"40g",kcal:60,hc:0,prot:7.5,lip:3.2,congelable:true,nota:""},
+{nombre:"🥩 Filete de cerdo magro",medida:"40g",kcal:63,hc:0,prot:8.2,lip:3.2,congelable:true,nota:""},
+{nombre:"🧀 Requesón",medida:"3 cdas",kcal:65,hc:2,prot:8,lip:3,congelable:false,nota:"Textura granulosa"},
+{nombre:"🐟 Bonito",medida:"40g",kcal:62,hc:0,prot:8.5,lip:2.8,congelable:true,nota:""},
+{nombre:"🐟 Róbalo",medida:"40g",kcal:61,hc:0,prot:8,lip:3,congelable:true,nota:""},
+{nombre:"🍗 Alitas de pollo sin piel",medida:"3 piezas",kcal:58,hc:0,prot:7.2,lip:3.1,congelable:true,nota:""},
+{nombre:"🥚 Clara de huevo",medida:"3 piezas",kcal:48,hc:0,prot:10.8,lip:0,congelable:false,nota:"Textura gomosa"}
+],
+"Proteína moderada grasa":[
+{nombre:"🥓 Tocino",medida:"2 rebanadas",kcal:88,hc:0.2,prot:5,lip:7.5,congelable:true,nota:""},
+{nombre:"🍔 Carne molida 80/20",medida:"40g",kcal:92,hc:0,prot:7,lip:7,congelable:true,nota:""},
+{nombre:"🍗 Muslo de pollo con piel",medida:"50g",kcal:88,hc:0,prot:7.5,lip:6.5,congelable:true,nota:""},
+{nombre:"🥩 Chuleta de cerdo",medida:"40g",kcal:90,hc:0,prot:7.2,lip:6.8,congelable:true,nota:""},
+{nombre:"🍖 Costilla de res",medida:"40g",kcal:96,hc:0,prot:6.8,lip:7.8,congelable:true,nota:""},
+{nombre:"🧀 Queso Oaxaca",medida:"30g",kcal:85,hc:1,prot:6,lip:6.5,congelable:false,nota:"Se vuelve quebradizo"},
+{nombre:"🥚 Huevo frito",medida:"1 pieza",kcal:90,hc:0.4,prot:6,lip:7,congelable:false,nota:"Textura correosa"},
+{nombre:"🍔 Salchicha de pavo",medida:"1 pieza",kcal:80,hc:1,prot:6,lip:6,congelable:true,nota:""},
+{nombre:"🍖 Chorizo",medida:"30g",kcal:95,hc:1,prot:5.5,lip:8,congelable:true,nota:""},
+{nombre:"🥓 Jamón de pavo",medida:"3 rebanadas",kcal:70,hc:2,prot:9,lip:3.5,congelable:true,nota:""},
+{nombre:"🍗 Pollo rostizado (muslo)",medida:"1 pieza",kcal:95,hc:0,prot:8,lip:7,congelable:true,nota:""},
+{nombre:"🧀 Queso mozzarella",medida:"30g",kcal:84,hc:1,prot:6.5,lip:6,congelable:true,nota:""}
+],
+"Leche semidescremada":[
+{nombre:"🥛 Leche semidescremada",medida:"1 taza",kcal:90,hc:12,prot:6,lip:2,congelable:false,nota:"Se separa y textura grumosa"},
+{nombre:"🧀 Queso panela",medida:"40g",kcal:80,hc:2,prot:7,lip:5,congelable:false,nota:"Se desmorona y suelta suero"},
+{nombre:"🍦 Yogur natural semidescremado",medida:"1 taza",kcal:95,hc:14,prot:5.5,lip:2.5,congelable:false,nota:"Separación de fases"},
+{nombre:"🧀 Queso cottage",medida:"1/4 taza",kcal:65,hc:3,prot:9,lip:2,congelable:false,nota:"Textura granulosa y aguada"},
+{nombre:"🍦 Jocoque",medida:"1/2 taza",kcal:60,hc:5,prot:5,lip:2,congelable:false,nota:"Pierde consistencia cremosa"},
+{nombre:"🥛 Leche deslactosada semidescremada",medida:"1 taza",kcal:88,hc:12,prot:6,lip:2,congelable:false,nota:"Misma separación que leche regular"},
+{nombre:"🧀 Queso manchego",medida:"30g",kcal:95,hc:1,prot:7,lip:7,congelable:true,nota:""},
+{nombre:"🥛 Kumis",medida:"1 taza",kcal:90,hc:13,prot:5,lip:2,congelable:false,nota:"Fermentación alterada"},
+{nombre:"🍦 Yogur griego",medida:"1/2 taza",kcal:80,hc:6,prot:12,lip:2,congelable:false,nota:"Separación de suero"},
+{nombre:"🧀 Queso crema light",medida:"2 cdas",kcal:70,hc:2,prot:3,lip:6,congelable:false,nota:"Textura granulosa"}
+],
+"Aceites y grasas sin proteína":[
+{nombre:"🫒 Aceite de oliva",medida:"1 cda",kcal:120,hc:0,prot:0,lip:14,congelable:false,nota:"No necesario, se solidifica"},
+{nombre:"🥑 Aguacate",medida:"1/3 pieza",kcal:80,hc:4,prot:1,lip:7,congelable:false,nota:"Se oscurece, textura pastosa"},
+{nombre:"🥜 Mantequilla de maní",medida:"1 cda",kcal:94,hc:3,prot:3.5,lip:8,congelable:false,nota:"Separación de aceite"},
+{nombre:"🫒 Aceite de canola",medida:"1 cda",kcal:124,hc:0,prot:0,lip:14,congelable:false,nota:"No necesario"},
+{nombre:"🧈 Mantequilla",medida:"1 cda",kcal:102,hc:0,prot:0.1,lip:11.5,congelable:true,nota:""},
+{nombre:"🥥 Aceite de coco",medida:"1 cda",kcal:117,hc:0,prot:0,lip:14,congelable:false,nota:"Se solidifica naturalmente"},
+{nombre:"🌰 Mayonesa",medida:"1 cda",kcal:94,hc:0.3,prot:0.1,lip:10.3,congelable:false,nota:"Se separa y corta"},
+{nombre:"🫒 Aceitunas",medida:"8 piezas",kcal:50,hc:1.5,prot:0.3,lip:5,congelable:false,nota:"Textura blanda"},
+{nombre:"🥑 Guacamole",medida:"2 cdas",kcal:70,hc:3,prot:0.8,lip:6.5,congelable:false,nota:"Se oxida rápidamente"},
+{nombre:"🌰 Aderezo ranch light",medida:"1 cda",kcal:60,hc:2,prot:0.3,lip:5.5,congelable:false,nota:"Separación"}
+],
+"Grasas con proteína":[
+{nombre:"🥜 Almendras",medida:"10 piezas",kcal:69,hc:2.5,prot:2.5,lip:6,congelable:true,nota:""},
+{nombre:"🌰 Nueces",medida:"7 piezas",kcal:93,hc:2,prot:2,lip:9,congelable:true,nota:""},
+{nombre:"🥜 Cacahuates",medida:"14 piezas",kcal:84,hc:3,prot:3.5,lip:7,congelable:true,nota:""},
+{nombre:"🥜 Pistaches",medida:"20 piezas",kcal:78,hc:3.5,prot:3,lip:6.5,congelable:true,nota:""},
+{nombre:"🌻 Semillas de girasol",medida:"2 cdas",kcal:86,hc:3,prot:3,lip:7.5,congelable:true,nota:""},
+{nombre:"🌰 Nuez pecana",medida:"8 mitades",kcal:90,hc:2,prot:1.5,lip:9.5,congelable:true,nota:""},
+{nombre:"🥜 Avellanas",medida:"10 piezas",kcal:88,hc:2.5,prot:2,lip:8.5,congelable:true,nota:""},
+{nombre:"🌱 Semillas de chía",medida:"1 cda",kcal:60,hc:4,prot:2,lip:4,congelable:false,nota:"No necesario, mejor en seco"},
+{nombre:"🌱 Linaza molida",medida:"1 cda",kcal:37,hc:2,prot:1.3,lip:3,congelable:false,nota:"Se oxida, mejor fresca"},
+{nombre:"🥜 Marañón",medida:"9 piezas",kcal:82,hc:4,prot:2.5,lip:6.5,congelable:true,nota:""}
+],
+"Azúcares sin grasa":[
+{nombre:"🍯 Miel",medida:"1 cda",kcal:60,hc:17,prot:0,lip:0,congelable:false,nota:"No necesario"},
+{nombre:"🍬 Azúcar blanca",medida:"1 cda",kcal:48,hc:12,prot:0,lip:0,congelable:false,nota:"No necesario"},
+{nombre:"🍫 Chocolate en polvo",medida:"1 cda",kcal:52,hc:10,prot:1,lip:1,congelable:false,nota:"No necesario"},
+{nombre:"🍬 Mermelada",medida:"1 cda",kcal:55,hc:14,prot:0,lip:0,congelable:false,nota:"No necesario"},
+{nombre:"🍯 Jarabe de maple",medida:"1 cda",kcal:52,hc:13,prot:0,lip:0,congelable:false,nota:"No necesario"},
+{nombre:"🍬 Cajeta",medida:"1 cda",kcal:65,hc:13,prot:1.5,lip:1,congelable:false,nota:"No necesario"},
+{nombre:"🍬 Azúcar mascabado",medida:"1 cda",kcal:45,hc:11.5,prot:0,lip:0,congelable:false,nota:"No necesario"},
+{nombre:"🍫 Chispas chocolate",medida:"1 cda",kcal:62,hc:8,prot:0.8,lip:3.2,congelable:true,nota:""},
+{nombre:"🍯 Sirope de agave",medida:"1 cda",kcal:60,hc:16,prot:0,lip:0,congelable:false,nota:"No necesario"},
+{nombre:"🍬 Gelatina preparada",medida:"1/2 taza",kcal:70,hc:17,prot:1.5,lip:0,congelable:false,nota:"Textura alterada"}
+]};
+
+const GRUPOS_ORDEN=Object.keys(alimentosDB);
+const STORAGE_CONFIG='planNutricionalConfig';
+const STORAGE_STATE='planNutricionalState';
+const STORAGE_MENUS='menusGuardados';
+
+// ═══════════════════════════════════════
+// COMBINACIONES CULINARIAS (sustento científico: perfiles de sabor, texturas, aromas)
+// ═══════════════════════════════════════
+const preparacionesBase={
+"🍗 Pechuga de pollo sin piel":["Pollo asado al romero","Pollo al curry ligero","Pollo a la plancha con limón","Fajitas de pollo","Pollo teriyaki","Pollo al cilantro","Pollo en salsa verde","Pollo a la naranja","Pollo al chipotle","Pollo mediterráneo"],
+"🐟 Tilapia":["Tilapia al mojo de ajo","Tilapia veracruzana","Tilapia al vapor con jengibre","Ceviche de tilapia","Tilapia empanizada","Tilapia a la mantequilla","Tilapia al limón y eneldo"],
+"🥩 Bistec de res magro":["Bistec asado","Bistec a la pimienta","Tacos de bistec","Bistec encebollado","Bistec al chimichurri","Bistec con champiñones","Bistec a la mexicana"],
+"🍣 Salmón rosado":["Salmón glaseado con miel","Salmón al horno con hierbas","Salmón teriyaki","Salmón al pesto","Salmón con costra de almendras","Salmón al limón y eneldo"],
+"🫘 Frijoles negros cocidos":["Frijoles refritos","Sopa de frijol","Frijoles charros","Ensalada de frijol","Frijoles con epazote"],
+"🍚 Arroz blanco cocido":["Arroz al vapor","Arroz a la mexicana","Arroz con verduras","Arroz frito ligero","Arroz con cilantro y limón"],
+"🥦 Brócoli cocido":["Brócoli salteado con ajo","Brócoli al vapor","Brócoli gratinado","Crema de brócoli","Brócoli con limón"],
+"🍝 Pasta cocida":["Pasta al pesto","Pasta con jitomate","Pasta primavera","Pasta aglio e olio","Pasta con verduras asadas"],
+"🍳 Huevo entero":["Huevo revuelto","Huevo pochado","Omelette de claras","Huevo a la mexicana","Huevo en tortilla"],
+"🌾 Avena en hojuelas":["Avena cocida con canela","Avena con frutas","Avena overnight","Avena con nueces y miel","Porridge de avena"]
+};
+
+function obtenerPreparaciones(alimento){
+  for(let k in preparacionesBase){
+    if(alimento.includes(k.split(" ").slice(0,2).join(" ")) || k.includes(alimento.slice(0,8))) return preparacionesBase[k];
+  }
+  return [alimento+" natural", alimento+" salteado", alimento+" al vapor"];
+}
+
+function generarCombinacionesMenu(gruposUsados){
+  const combinaciones=[];
+  const proteinas=gruposUsados.filter(g=>g.startsWith("Proteína")||g==="Leguminosas");
+  const cereales=gruposUsados.filter(g=>g.startsWith("Cereal"));
+  const verduras=gruposUsados.filter(g=>g==="Verduras");
+  if(proteinas.length&&cereales.length) combinaciones.push({nombre:"Clásico balanceado",desc:"Proteína + cereal + verdura"});
+  if(proteinas.length&&verduras.length) combinaciones.push({nombre:"Low carb",desc:"Proteína + verduras salteadas"});
+  combinaciones.push({nombre:"Bowl nutritivo",desc:"Leguminosa + cereal + verduras"});
+  combinaciones.push({nombre:"Ensalada completa",desc:"Proteína fría + verduras frescas"});
+  combinaciones.push({nombre:"Wok oriental",desc:"Proteína salteada + verduras al wok"});
+  combinaciones.push({nombre:"Mexicano tradicional",desc:"Proteína guisada + frijoles + verdura"});
+  combinaciones.push({nombre:"Mediterráneo",desc:"Pescado + verduras asadas + aceite oliva"});
+  combinaciones.push({nombre:"Asiático ligero",desc:"Proteína teriyaki + arroz + brócoli"});
+  return combinaciones;
+}
+
+// ═══════════════════════════════════════
+// ESTADO GLOBAL
+// ═══════════════════════════════════════
+let appState={config:null,comidas:{},_activeTab:null};
+
+function saveConfig(c){localStorage.setItem(STORAGE_CONFIG,JSON.stringify(c));}
+function loadConfig(){return JSON.parse(localStorage.getItem(STORAGE_CONFIG)||'null');}
+function saveState(s){localStorage.setItem(STORAGE_STATE,JSON.stringify(s));}
+function loadState(){return JSON.parse(localStorage.getItem(STORAGE_STATE)||'{}');}
+function showToast(m){
+  const t=document.getElementById('toastContainer');
+  t.innerHTML=`<div class="toast">${m}</div>`;
+  setTimeout(()=>t.innerHTML='',2200);
+}
+
+function initComidasState(config){
+  const c={};
+  config.tiemposComida.forEach(tc=>{
+    c[tc.nombre]={grupos:{}};
+    GRUPOS_ORDEN.forEach(g=>c[tc.nombre].grupos[g]=[]);
+  });
+  return c;
+}
+
+function getLimitesComida(nombre){
+  const t=appState.config?.tiemposComida.find(x=>x.nombre===nombre);
+  return t?t.limites:{};
+}
+
+function calcTotalesComida(nombre){
+  const comida=appState.comidas[nombre];
+  if(!comida)return{kcal:0,hc:0,prot:0,lip:0};
+  let t={kcal:0,hc:0,prot:0,lip:0};
+  Object.entries(comida.grupos).forEach(([g,items])=>{
+    items.forEach(it=>{
+      const a=alimentosDB[g]?.find(x=>x.nombre===it.alimento);
+      if(a){t.kcal+=a.kcal*it.porciones;t.hc+=a.hc*it.porciones;t.prot+=a.prot*it.porciones;t.lip+=a.lip*it.porciones;}
+    });
+  });
+  return t;
+}
+
+function calcTotalesDia(){
+  let t={kcal:0,hc:0,prot:0,lip:0};
+  if(!appState.config)return t;
+  appState.config.tiemposComida.forEach(tc=>{const r=calcTotalesComida(tc.nombre);t.kcal+=r.kcal;t.hc+=r.hc;t.prot+=r.prot;t.lip+=r.lip;});
+  return t;
+}
+
+// ═══════════════════════════════════════
+// RENDERIZADO
+// ═══════════════════════════════════════
+const mainContent=document.getElementById('mainContent');
+const dailySummary=document.getElementById('dailySummary');
+const modalContainer=document.getElementById('modalContainer');
+
+function renderApp(){
+  if(!appState.config){renderOnboarding();dailySummary.innerHTML='';return;}
+  renderMainUI();
+  renderDailySummary();
+}
+
+function renderOnboarding(){
+  mainContent.innerHTML=`
+    <div class="card"><h2>⚙️ Configuración inicial</h2><p>Completa tu plan</p>
+      <input id="nombreInput" placeholder="Tu nombre" value="">
+      <input id="kcalInput" type="number" placeholder="Objetivo calórico (kcal)" step="10">
+      <div class="grid-2"><input id="hcInput" type="number" placeholder="% HC" min="0" max="100"><input id="protInput" type="number" placeholder="% Proteína"><input id="lipInput" type="number" placeholder="% Lípidos"></div>
+      <div id="tiemposContainer"><h4>Tiempos de comida</h4><div id="tiemposList"></div><button id="addTiempoBtn">+ Añadir</button></div>
+      <div id="limitesContainer" style="margin-top:10px;"></div>
+      <button class="btn-primary" id="saveConfigBtn" style="width:100%;">Guardar y comenzar</button>
+    </div>`;
+  let tiempos=['Desayuno','Colación I','Comida','Cena'];
+  const renderTiempos=()=>{
+    document.getElementById('tiemposList').innerHTML=tiempos.map((t,i)=>`<div style="display:flex;gap:6px;margin:4px 0;"><input value="${t}" class="tiempoNombre" data-index="${i}" style="flex:1;"><button data-del="${i}">🗑️</button></div>`).join('');
+    document.querySelectorAll('[data-del]').forEach(b=>b.onclick=e=>{tiempos.splice(+e.target.dataset.del,1);renderTiempos();renderLimites();});
+    document.querySelectorAll('.tiempoNombre').forEach(i=>i.onchange=e=>{tiempos[+e.target.dataset.index]=e.target.value;renderLimites();});
+  };
+  const renderLimites=()=>{
+    const c=document.getElementById('limitesContainer');c.innerHTML='<h4>Límites por tiempo</h4>';
+    tiempos.forEach(t=>{c.innerHTML+=`<strong>${t}</strong><div class="grid-2" style="margin-bottom:6px;">`;GRUPOS_ORDEN.forEach(g=>c.innerHTML+=`<label>${g} <input type="number" class="limiteInput" data-tiempo="${t}" data-grupo="${g}" value="0" step="0.5" min="0"></label>`);c.innerHTML+='</div>';});
+  };
+  document.getElementById('addTiempoBtn').onclick=()=>{tiempos.push('Nuevo');renderTiempos();renderLimites();};
+  renderTiempos();renderLimites();
+  document.getElementById('saveConfigBtn').onclick=()=>{
+    const n=document.getElementById('nombreInput').value.trim(),kcal=+document.getElementById('kcalInput').value,hc=+document.getElementById('hcInput').value,prot=+document.getElementById('protInput').value,lip=+document.getElementById('lipInput').value;
+    if(!n||isNaN(kcal)||isNaN(hc)||isNaN(prot)||isNaN(lip))return showToast('Completa todos los campos');
+    if(Math.abs(hc+prot+lip-100)>0.5)return showToast('Macros deben sumar 100%');
+    const tiemposComida=tiempos.map(nombre=>{const lim={};document.querySelectorAll(`.limiteInput[data-tiempo="${nombre}"]`).forEach(i=>lim[i.dataset.grupo]=+i.value||0);return{nombre,limites:lim};});
+    const config={nombre:n,objetivoKcal:kcal,macros:{hc,prot,lip},tiemposComida};
+    saveConfig(config);appState.config=config;appState.comidas=initComidasState(config);saveState(appState.comidas);renderApp();showToast('Configuración guardada');
+  };
+}
+
+function renderMainUI(){
+  const tiempos=appState.config.tiemposComida,active=appState._activeTab||tiempos[0].nombre;
+  mainContent.innerHTML=`
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+      <button id="genMenuBtn">🎲 Menú</button><button id="batchBtn">🍲 Batch Cooking</button><button id="resetDayBtn">🗑️ Reiniciar</button>
+    </div>
+    <div class="tabs" id="tabsContainer">${tiempos.map(t=>`<div class="tab ${t.nombre===active?'active':''}" data-tab="${t.nombre}">${t.nombre}</div>`).join('')}</div>
+    <div id="comidaDetalle" class="card"></div>`;
+  document.querySelectorAll('.tab').forEach(t=>t.onclick=e=>{appState._activeTab=e.target.dataset.tab;renderApp();});
+  document.getElementById('genMenuBtn').onclick=()=>openMenuModal(active);
+  document.getElementById('batchBtn').onclick=openBatchModal;
+  document.getElementById('resetDayBtn').onclick=()=>{if(confirm('¿Reiniciar día?')){appState.comidas=initComidasState(appState.config);saveState(appState.comidas);renderApp();}};
+  renderComidaDetalle(active);
+}
+
+let currentSearchGrupo=null,currentSearchComida=null;
+
+function renderComidaDetalle(comidaNombre){
+  const comida=appState.comidas[comidaNombre],limites=getLimitesComida(comidaNombre),totales=calcTotalesComida(comidaNombre);
+  let html=`<h3>${comidaNombre}</h3><p>🔥 ${totales.kcal.toFixed(0)} kcal | HC ${totales.hc.toFixed(1)}g | Prot ${totales.prot.toFixed(1)}g | Lip ${totales.lip.toFixed(1)}g</p>`;
+  GRUPOS_ORDEN.forEach(g=>{
+    const usadas=comida.grupos[g].reduce((a,i)=>a+i.porciones,0),lim=limites[g]||0,porc=lim>0?(usadas/lim)*100:0;
+    html+=`<div><strong>${g} (${usadas}/${lim})</strong><div class="progress-bar"><div class="progress-fill" style="width:${Math.min(porc,100)}%"></div></div>`;
+    comida.grupos[g].forEach((it,idx)=>{
+      html+=`<div class="food-item"><span>${it.alimento}</span><div class="portion-control"><button class="btn-sm" data-g="${g}" data-i="${idx}" data-a="minus">−</button><span>${it.porciones}</span><button class="btn-sm" data-g="${g}" data-i="${idx}" data-a="plus">+</button><button class="btn-sm" data-g="${g}" data-i="${idx}" data-a="del" style="background:#fee2e2;">✕</button></div></div>`;
+    });
+    html+=`<button class="addFoodBtn btn-sm" data-g="${g}" style="margin:4px 0;">+ Añadir ${g}</button></div>`;
+  });
+  document.getElementById('comidaDetalle').innerHTML=html;
+  document.querySelectorAll('.addFoodBtn').forEach(b=>b.onclick=e=>openSearchModal(e.target.dataset.g,comidaNombre));
+  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=e=>{
+    const g=b.dataset.g,idx=+b.dataset.i,act=b.dataset.a,items=comida.grupos[g];
+    if(act==='del'){items.splice(idx,1);saveState(appState.comidas);renderComidaDetalle(comidaNombre);renderDailySummary();return;}
+    const usadas=items.reduce((a,i)=>a+i.porciones,0),lim=limites[g]||0;
+    if(act==='plus'&&usadas+0.5>lim)return showToast('⚠️ Límite alcanzado');
+    if(act==='plus')items[idx].porciones+=0.5;else{items[idx].porciones-=0.5;if(items[idx].porciones<=0)items.splice(idx,1);}
+    saveState(appState.comidas);renderComidaDetalle(comidaNombre);renderDailySummary();
+  });
+}
+
+function openSearchModal(grupo,comidaNombre){
+  currentSearchGrupo=grupo;currentSearchComida=comidaNombre;
+  const alimentos=alimentosDB[grupo]||[];
+  modalContainer.innerHTML=`
+    <div class="modal"><div class="modal-content">
+      <h3>🔍 Buscar en ${grupo}</h3>
+      <input id="searchInput" placeholder="Escribe para buscar..." autocomplete="off">
+      <div id="searchResults" style="max-height:300px;overflow-y:auto;"></div>
+      <button id="closeSearchBtn" style="margin-top:10px;">Cerrar</button>
+    </div></div>`;
+  const renderResults=(filtro='')=>{
+    const filtrados=alimentos.filter(a=>a.nombre.toLowerCase().includes(filtro.toLowerCase()));
+    document.getElementById('searchResults').innerHTML=filtrados.map(a=>`
+      <div class="search-item" data-alimento="${a.nombre}">${a.nombre} <span class="badge">${a.medida}</span> <small>${a.kcal}kcal</small></div>`).join('');
+    document.querySelectorAll('.search-item').forEach(s=>s.onclick=()=>{
+      const alim=s.dataset.alimento,limites=getLimitesComida(comidaNombre),usadas=appState.comidas[comidaNombre].grupos[grupo].reduce((a,i)=>a+i.porciones,0);
+      if(usadas+0.5>(limites[grupo]||0))return showToast('⚠️ Límite alcanzado');
+      appState.comidas[comidaNombre].grupos[grupo].push({alimento:alim,porciones:0.5});
+      saveState(appState.comidas);modalContainer.innerHTML='';renderComidaDetalle(comidaNombre);renderDailySummary();
+    });
+  };
+  document.getElementById('searchInput').oninput=e=>renderResults(e.target.value);
+  document.getElementById('closeSearchBtn').onclick=()=>modalContainer.innerHTML='';
+  renderResults();
+}
+
+function renderDailySummary(){
+  const t=calcTotalesDia(),cfg=appState.config,porc=cfg.objetivoKcal>0?(t.kcal/cfg.objetivoKcal)*100:0;
+  dailySummary.innerHTML=`<strong>📊 Resumen</strong> 🔥 ${t.kcal.toFixed(0)}/${cfg.objetivoKcal}kcal (${porc.toFixed(0)}%) | HC:${t.hc.toFixed(0)}g Prot:${t.prot.toFixed(0)}g Lip:${t.lip.toFixed(0)}g`;
+}
+
+// ═══════════════════════════════════════
+// MENÚS INTELIGENTES Y ROTATIVOS
+// ═══════════════════════════════════════
+const menúsPredefinidos=[
+  {nombre:"Mexicano clásico",Desayuno:{Verduras:["🍅 Jitomate bola"],"Cereales sin grasa":["🌽 Tortilla de maíz"],"Proteínas muy baja grasa":["🍳 Huevo entero"]},Comida:{Verduras:["🥬 Lechuga romana"],"Proteínas muy baja grasa":["🍗 Pechuga de pollo sin piel"],Leguminosas:["🫘 Frijoles negros cocidos"],"Cereales sin grasa":["🌽 Tortilla de maíz"]}},
+  {nombre:"Mediterráneo",Comida:{Verduras:["🥦 Brócoli cocido","🍆 Berenjena cocida"],"Proteína baja grasa":["🍣 Salmón rosado"],"Aceites y grasas sin proteína":["🫒 Aceite de oliva"],"Cereales sin grasa":["🍝 Pasta cocida"]}},
+  {nombre:"Oriental ligero",Comida:{Verduras:["🫑 Pimiento morrón","🥕 Zanahoria cruda"],"Proteínas muy baja grasa":["🍗 Pechuga de pollo sin piel"],"Cereales sin grasa":["🍚 Arroz blanco cocido"]}},
+  {nombre:"Vegetariano",Comida:{Verduras:["🥬 Espinaca cruda","🍄 Champiñones cocidos"],Leguminosas:["🫛 Lentejas cocidas"],"Cereales sin grasa":["🍚 Arroz integral cocido"]}},
+  {nombre:"Bowl fitness",Comida:{Verduras:["🥬 Kale crudo","🥑 Aguacate"],"Proteínas muy baja grasa":["🍗 Pavo pechuga"],"Cereales sin grasa":["🌾 Avena en hojuelas"]}},
+  {nombre:"Tacos saludables",Comida:{Verduras:["🧅 Cebolla blanca","🌿 Cilantro fresco"],"Proteína baja grasa":["🥩 Bistec de res magro"],"Cereales sin grasa":["🌽 Tortilla de maíz"]}},
+  {nombre:"Poke bowl",Comida:{Verduras:["🥒 Pepino con cáscara","🥕 Zanahoria cruda"],"Proteína baja grasa":["🍣 Salmón rosado"],"Cereales sin grasa":["🍚 Arroz blanco cocido"],"Aceites y grasas sin proteína":["🫒 Aceite de oliva"]}},
+  {nombre:"Sopa y ensalada",Comida:{Verduras:["🥬 Acelga cocida","🍅 Jitomate bola"],Leguminosas:["🫛 Lentejas cocidas"],"Proteínas muy baja grasa":["🍗 Pechuga de pollo sin piel"]}},
+  {nombre:"Wok de verduras",Comida:{Verduras:["🥦 Brócoli cocido","🫑 Pimiento morrón","🥕 Zanahoria cruda"],"Proteínas muy baja grasa":["🦐 Camarón cocido"],"Cereales sin grasa":["🍚 Arroz blanco cocido"]}},
+  {nombre:"Ensalada César",Comida:{Verduras:["🥬 Lechuga romana"],"Proteínas muy baja grasa":["🍗 Pechuga de pollo sin piel"],"Cereales sin grasa":["🍞 Pan integral"],"Aceites y grasas sin proteína":["🫒 Aceite de oliva"]}}
+];
+
+function openMenuModal(comidaNombre){
+  modalContainer.innerHTML=`
+    <div class="modal"><div class="modal-content">
+      <h3>🎲 Generar menú para ${comidaNombre}</h3>
+      <button id="quickModeBtn" class="btn-primary" style="width:100%;margin:4px 0;">⚡ Rápido aleatorio</button>
+      <button id="smartModeBtn" style="width:100%;margin:4px 0;">🧠 Inteligente (predefinidos + guardados)</button>
+      <button id="rotativeModeBtn" style="width:100%;margin:4px 0;">🔄 Rotativo semanal inteligente</button>
+      <button id="saveCurrentMenuBtn" style="width:100%;margin:4px 0;">💾 Guardar comida actual como menú</button>
+      <hr><button id="closeMenuBtn">Cerrar</button>
+    </div></div>`;
+  document.getElementById('closeMenuBtn').onclick=()=>modalContainer.innerHTML='';
+  document.getElementById('quickModeBtn').onclick=()=>generateQuickMenu(comidaNombre);
+  document.getElementById('smartModeBtn').onclick=()=>showSmartMenus(comidaNombre);
+  document.getElementById('rotativeModeBtn').onclick=()=>generateRotativeMenu(comidaNombre);
+  document.getElementById('saveCurrentMenuBtn').onclick=()=>saveCurrentAsMenu(comidaNombre);
+}
+
+function generateQuickMenu(comidaNombre){
+  const limites=getLimitesComida(comidaNombre),nuevos={};
+  GRUPOS_ORDEN.forEach(g=>{nuevos[g]=[];const lim=limites[g]||0;if(lim>0&&alimentosDB[g].length){const a=alimentosDB[g][Math.floor(Math.random()*alimentosDB[g].length)];nuevos[g].push({alimento:a.nombre,porciones:lim});}});
+  appState.comidas[comidaNombre].grupos=nuevos;saveState(appState.comidas);renderApp();modalContainer.innerHTML='';showToast('Menú rápido generado');
+}
+
+function showSmartMenus(comidaNombre){
+  const guardados=JSON.parse(localStorage.getItem(STORAGE_MENUS)||'[]'),todos=[...menúsPredefinidos,...guardados];
+  modalContainer.innerHTML=`<div class="modal"><div class="modal-content"><h3>Menús</h3>${todos.map((m,i)=>`<button class="applyMenuBtn" data-idx="${i}" style="width:100%;margin:3px 0;">${m.nombre}</button>`).join('')}<button id="closeSM">Cerrar</button></div></div>`;
+  document.querySelectorAll('.applyMenuBtn').forEach(b=>b.onclick=e=>{
+    const menu=todos[+e.target.dataset.idx];
+    if(menu[comidaNombre]){
+      appState.comidas[comidaNombre].grupos={};GRUPOS_ORDEN.forEach(g=>appState.comidas[comidaNombre].grupos[g]=[]);
+      Object.entries(menu[comidaNombre]).forEach(([g,alims])=>{if(appState.comidas[comidaNombre].grupos[g])alims.forEach(a=>appState.comidas[comidaNombre].grupos[g].push({alimento:a,porciones:getLimitesComida(comidaNombre)[g]||0}));});
+      saveState(appState.comidas);renderApp();
+    }
+    modalContainer.innerHTML='';
+  });
+  document.getElementById('closeSM').onclick=()=>modalContainer.innerHTML='';
+}
+
+function generateRotativeMenu(comidaNombre){
+  const combos=generarCombinacionesMenu(GRUPOS_ORDEN.filter(g=>(getLimitesComida(comidaNombre)[g]||0)>0));
+  const elegido=combos[Math.floor(Math.random()*combos.length)];
+  const limites=getLimitesComida(comidaNombre),nuevos={};
+  GRUPOS_ORDEN.forEach(g=>{nuevos[g]=[];const lim=limites[g]||0;if(lim>0&&alimentosDB[g].length){const a=alimentosDB[g][Math.floor(Math.random()*alimentosDB[g].length)];nuevos[g].push({alimento:a.nombre,porciones:lim});}});
+  appState.comidas[comidaNombre].grupos=nuevos;saveState(appState.comidas);renderApp();modalContainer.innerHTML='';
+  showToast(`Menú rotativo: ${elegido.nombre}`);
+}
+
+function saveCurrentAsMenu(comidaNombre){
+  const nombre=prompt('Nombre del menú:');if(!nombre)return;
+  const menu={nombre,[comidaNombre]:{}};
+  Object.entries(appState.comidas[comidaNombre].grupos).forEach(([g,items])=>{if(items.length)menu[comidaNombre][g]=items.map(i=>i.alimento);});
+  const guardados=JSON.parse(localStorage.getItem(STORAGE_MENUS)||'[]');guardados.push(menu);
+  localStorage.setItem(STORAGE_MENUS,JSON.stringify(guardados));showToast('Menú guardado ✅');modalContainer.innerHTML='';
+}
+
+// ═══════════════════════════════════════
+// BATCH COOKING INTELIGENTE
+// ═══════════════════════════════════════
+function openBatchModal(){
+  const tiempos=appState.config.tiemposComida.map(t=>t.nombre);
+  modalContainer.innerHTML=`
+    <div class="modal"><div class="modal-content" style="max-width:600px;">
+      <h3>🍲 Batch Cooking Semanal</h3>
+      <div><strong>Días:</strong><div id="diasCheck" style="display:flex;flex-wrap:wrap;gap:4px;"></div></div>
+      <div><strong>Comidas:</strong><div id="comidasCheck" style="display:flex;flex-wrap:wrap;gap:4px;"></div></div>
+      <label>Personas: <input id="multiplicador" type="number" value="1" min="1" max="10"></label>
+      <button id="calcBatchBtn" class="btn-primary" style="width:100%;">Calcular plan</button>
+      <div id="batchResultado" style="margin-top:12px;"></div>
+      <button id="closeBatchBtn">Cerrar</button>
+    </div></div>`;
+  const dias=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+  document.getElementById('diasCheck').innerHTML=dias.map(d=>`<label style="font-size:0.8rem;"><input type="checkbox" class="diaCheck" value="${d}" checked>${d.slice(0,3)}</label>`).join('');
+  document.getElementById('comidasCheck').innerHTML=tiempos.map(t=>`<label style="font-size:0.8rem;"><input type="checkbox" class="comidaCheck" value="${t}" checked>${t}</label>`).join('');
+  document.getElementById('calcBatchBtn').onclick=calcularBatchCompleto;
+  document.getElementById('closeBatchBtn').onclick=()=>modalContainer.innerHTML='';
+}
+
+function calcularBatchCompleto(){
+  const diasSel=[...document.querySelectorAll('.diaCheck:checked')].map(c=>c.value);
+  const comidasSel=[...document.querySelectorAll('.comidaCheck:checked')].map(c=>c.value);
+  const mult=parseInt(document.getElementById('multiplicador').value)||1;
+  const totalPorGrupo={};GRUPOS_ORDEN.forEach(g=>totalPorGrupo[g]=0);
+  comidasSel.forEach(c=>{const lim=getLimitesComida(c);GRUPOS_ORDEN.forEach(g=>totalPorGrupo[g]+=(lim[g]||0));});
+  const diasCount=diasSel.length;
+  let html='<h4>📋 Plan de Batch Cooking</h4><p>Días: '+diasSel.join(', ')+' | Personas: '+mult+'</p>';
+  html+='<div style="max-height:400px;overflow-y:auto;">';
+  GRUPOS_ORDEN.forEach(g=>{
+    const porc=totalPorGrupo[g]*diasCount*mult;
+    if(porc>0){
+      const primerAlim=alimentosDB[g][0];
+      const preps=obtenerPreparaciones(primerAlim.nombre);
+      html+=`<div class="card" style="margin:6px 0;padding:10px;"><strong>${g}</strong>: ${porc} porc. (${primerAlim.medida} x ${porc}) ${primerAlim.congelable?'✅':'❌ ${primerAlim.nota||''}'}`;
+      html+=`<div style="margin-top:4px;"><small>Preparaciones sugeridas:</small><br>`;
+      preps.slice(0,Math.min(4,preps.length)).forEach((p,i)=>html+=`<span class="prep-chip ${i===0?'selected':''}" style="cursor:default;">${p}</span>`);
+      html+=`</div><select class="alimSelect" data-grupo="${g}" style="margin-top:4px;font-size:0.8rem;">${alimentosDB[g].map(a=>`<option value="${a.nombre}">${a.nombre}</option>`).join('')}</select></div>`;
+    }
+  });
+  html+='</div>';
+  html+=`<div class="card" style="margin-top:10px;"><strong>⚠️ Alimentos NO congelables (preparar frescos):</strong><ul>`;
+  GRUPOS_ORDEN.forEach(g=>{const porc=totalPorGrupo[g]*diasCount*mult;if(porc>0){alimentosDB[g].filter(a=>!a.congelable).forEach(a=>html+=`<li>${a.nombre}: ${a.nota||'No congelar'} - Preparar día de consumo</li>`);}});
+  html+='</ul></div>';
+  html+=`<button id="exportBatchBtn" class="btn-primary" style="width:100%;">📋 Copiar lista</button>`;
+  html+=`<button id="genVarianteBtn" style="width:100%;margin-top:4px;">🔄 Variar preparaciones</button>`;
+  document.getElementById('batchResultado').innerHTML=html;
+  document.getElementById('exportBatchBtn').onclick=()=>{navigator.clipboard.writeText(document.getElementById('batchResultado').innerText);showToast('Lista copiada');};
+  document.getElementById('genVarianteBtn').onclick=()=>{document.querySelectorAll('.prep-chip').forEach(c=>{const preps=obtenerPreparaciones(c.closest('.card').querySelector('select').value);c.textContent=preps[Math.floor(Math.random()*preps.length)];});showToast('Preparaciones variadas');};
+  document.querySelectorAll('.alimSelect').forEach(s=>s.onchange=function(){const card=this.closest('.card'),preps=obtenerPreparaciones(this.value);card.querySelectorAll('.prep-chip').forEach((c,i)=>{c.textContent=preps[i%preps.length]||preps[0];});});
+}
+
+// ═══════════════════════════════════════
+// INICIALIZACIÓN
+// ═══════════════════════════════════════
+window.onload=()=>{
+  const savedConfig=loadConfig();
+  if(savedConfig){appState.config=savedConfig;appState.comidas=loadState();if(!appState.comidas||Object.keys(appState.comidas).length===0)appState.comidas=initComidasState(savedConfig);}
+  renderApp();
+  document.getElementById('themeToggle').onclick=()=>{document.body.classList.toggle('dark');document.getElementById('themeToggle').textContent=document.body.classList.contains('dark')?'☀️':'🌙';};
+  document.getElementById('configBtn').onclick=()=>{if(confirm('Editar configuración (reiniciará comidas)?')){localStorage.removeItem(STORAGE_CONFIG);appState.config=null;renderApp();}};
+};
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(reg => console.log("Service Worker registrado correctamente"))
+      .catch(err => console.log("Error al registrar Service Worker", err));
+  });
+}
+</script>
+</body>
+</html>
